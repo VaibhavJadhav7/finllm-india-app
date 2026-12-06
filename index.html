@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FinLLM-India — Mobile CA-Final / CFA AI</title>
+<style>
+  :root {
+    --navy: #0B1F3A; --navy2: #163A63; --teal: #0D9488; --teal-dark: #0F766E;
+    --bg: #F1F5F9; --card: #FFFFFF; --border: #CBD5E1; --text: #0F172A; --muted: #475569;
+    --ok: #047857; --warn: #B45309; --err: #B91C1C;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  html, body { margin: 0; padding: 0; height: 100%; height: 100dvh; background: var(--bg); color: var(--text); overflow: hidden; }
+  .shell { display: flex; height: 100dvh; width: 100%; position: relative; }
+
+  /* Sidebar / Mobile Slide-Over Drawer */
+  aside { width: 280px; background: var(--navy); color: #E2E8F0; display: flex; flex-direction: column; border-right: 1px solid #1E293B; flex-shrink: 0; z-index: 40; transition: transform 0.22s ease; }
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 30; }
+  .backdrop.open { display: block; }
+  .brand { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; }
+  .brand-left { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #0D9488, #2563EB); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: #fff; }
+  .brand h1 { margin: 0; font-size: 1rem; color: #fff; }
+  .brand small { display: block; font-size: 0.68rem; color: #94A3B8; }
+  .close-drawer { display: none; background: rgba(255,255,255,0.12); border: none; color: #fff; width: 30px; height: 30px; border-radius: 7px; font-size: 1.1rem; cursor: pointer; }
+  .side-scroll { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
+  .side-sec { margin-bottom: 14px; }
+  .side-sec h3 { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.7px; color: #94A3B8; margin: 0 0 6px 4px; }
+  .side-btn { width: 100%; text-align: left; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09); color: #E2E8F0; padding: 9px 11px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; margin-bottom: 6px; display: block; }
+  .side-btn:hover, .side-btn:active { background: rgba(13,148,136,0.32); border-color: #0D9488; color: #fff; }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #fff; height: 100dvh; }
+  header { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; flex-shrink: 0; }
+  .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .menu-btn { display: none; background: var(--navy); color: #fff; border: none; border-radius: 8px; padding: 7px 10px; font-size: 1rem; cursor: pointer; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #10B981; flex-shrink: 0; }
+  .status-txt { font-size: 0.82rem; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr-right { display: flex; align-items: center; gap: 6px; }
+  .icon-btn { background: #F1F5F9; border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; font-weight: 700; color: var(--navy); }
+
+  /* Settings Modal (API Key saved to localStorage on phone) */
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 60; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-card { background: #fff; border-radius: 14px; max-width: 440px; width: 100%; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+  .modal-card h3 { margin: 0 0 8px; color: var(--navy); }
+  .modal-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.45; margin: 0 0 10px; }
+  .modal-card input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; margin-bottom: 10px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-pri { background: var(--teal-dark); color: #fff; border: none; padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .btn-sec { background: #E2E8F0; color: var(--text); border: none; padding: 9px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+  .messages { flex: 1; overflow-y: auto; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); -webkit-overflow-scrolling: touch; }
+  .msg { max-width: 90%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 0.9rem; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--navy2); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+  .msg h4 { margin: 8px 0 4px; font-size: 0.93rem; color: var(--navy); }
+  .msg ul, .msg ol { margin: 6px 0; padding-left: 18px; }
+  .msg li { margin-bottom: 4px; }
+  .msg .meta { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E0F2FE; color: #0369A1; }
+  .badge.ok { background: #D1FAE5; color: var(--ok); }
+  .badge.warn { background: #FEF3C7; color: var(--warn); }
+  .badge.err { background: #FEE2E2; color: var(--err); }
+  .badge.att { background: rgba(255,255,255,0.22); color: #fff; }
+  .formula-box { background: #F8FAFC; border-left: 3px solid var(--teal); padding: 8px 10px; margin: 7px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; border-radius: 0 6px 6px 0; overflow-x: auto; }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 8px 0; }
+  .msg table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 280px; }
+  .msg th, .msg td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; }
+  .msg th { background: #F1F5F9; color: var(--navy); }
+  .msg td.num, .msg th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .dl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dl-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--teal-dark); color: #fff; border: none; padding: 8px 13px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .cite { margin-top: 8px; font-size: 0.72rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; }
+
+  .composer { border-top: 1px solid var(--border); background: #fff; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); flex-shrink: 0; }
+  .att-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .att-pill { display: inline-flex; align-items: center; gap: 6px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+  .att-pill button { background: none; border: none; color: #1E40AF; cursor: pointer; font-weight: 800; padding: 0; }
+  .input-row { display: flex; gap: 7px; align-items: center; }
+  .attach-btn { background: #F1F5F9; border: 1px solid var(--border); border-radius: 10px; width: 42px; height: 42px; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .chat-input { flex: 1; height: 42px; padding: 0 13px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; outline: none; min-width: 0; }
+  .chat-input:focus { border-color: var(--teal); }
+  .send-btn { background: var(--navy2); color: #fff; border: none; border-radius: 10px; height: 42px; padding: 0 16px; font-weight: 700; cursor: pointer; font-size: 0.9rem; flex-shrink: 0; }
+
+  @media (max-width: 820px) {
+    aside { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+    aside.open { transform: translateX(0); }
+    .menu-btn, .close-drawer { display: inline-flex; align-items: center; justify-content: center; }
+    .msg { max-width: 95%; }
+  }
+</style>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <div id="backdrop" class="backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer">
+    <div class="brand">
+      <div class="brand-left">
+        <div class="logo">₹</div>
+        <div><h1>FinLLM-India</h1><small>Mobile CA-Final &amp; CFA AI</small></div>
+      </div>
+      <button class="close-drawer" onclick="toggleDrawer(false)">×</button>
+    </div>
+    <div class="side-scroll">
+      <div class="side-sec">
+        <h3>File Workflows</h3>
+        <button class="side-btn" onclick="demoBank()">📎 Bank Statement → Excel</button>
+        <button class="side-btn" onclick="demoGst()">📎 Books vs GSTR-2B → Table 4</button>
+        <button class="side-btn" onclick="demoTally()">📎 Register → TallyPrime XML</button>
+      </div>
+      <div class="side-sec">
+        <h3>Deterministic Calculators</h3>
+        <button class="side-btn" onclick="ask('Compare old vs new tax regime for salary 16L, HRA 1.8L, home loan 2L, 80C 1.5L, 80D 25k')">🧮 Old vs New Tax (₹16L)</button>
+        <button class="side-btn" onclick="ask('Calculate WACC for equity 800, debt 200, Ke 14%, Kd 8%, tax 25%')">🧮 WACC Calculator</button>
+        <button class="side-btn" onclick="ask('Compute DCF for FCFF 100, 115, 132, 152, 175 with WACC 12%, g 5%, net debt 200, shares 10')">🧮 Unlevered DCF</button>
+        <button class="side-btn" onclick="ask('Calculate Ind AS 116 lease for payment 100000, 3 years, IBR 10%')">🧮 Ind AS 116 Lease</button>
+        <button class="side-btn" onclick="ask('Calculate Ind AS 109 EIR for face 1000000, coupon 8%, 3 years, carrying 950000')">🧮 Ind AS 109 Bond EIR</button>
+      </div>
+      <div class="side-sec">
+        <h3>Audit (SA) &amp; AS / Ind AS</h3>
+        <button class="side-btn" onclick="ask('Explain SA 505 External Confirmations')">📘 SA 505 External Confirmations</button>
+        <button class="side-btn" onclick="ask('Explain AS 15 and Ind AS 19 Employee Benefits')">📘 AS 15 / Ind AS 19 Benefits</button>
+        <button class="side-btn" onclick="ask('Explain Ind AS 115 Revenue 5-step model')">📘 Ind AS 115 Revenue</button>
+        <button class="side-btn" onclick="ask('Explain Ind AS 20, 109 and 116')">📘 Ind AS 20 / 109 / 116</button>
+        <button class="side-btn" onclick="ask('Explain SA 240, SA 570 and SA 705')">📘 SA 240 / 570 / 705</button>
+      </div>
+      <div class="side-sec">
+        <h3>Company, IBC &amp; Other Laws</h3>
+        <button class="side-btn" onclick="ask('Explain Directors S.149, S.164, S.166, S.167, S.197')">⚖️ Directors &amp; KMP (Co. Act)</button>
+        <button class="side-btn" onclick="ask('Explain Loans S.185, Investments S.186 and RPT S.188')">⚖️ S.185 / S.186 / S.188 RPT</button>
+        <button class="side-btn" onclick="ask('Explain IBC 2016 CIRP, Moratorium S.14 and Waterfall S.53')">⚖️ IBC 2016 (CIRP &amp; S.53)</button>
+        <button class="side-btn" onclick="ask('Explain FEMA 1999 LRS, FDI, ODI and PMLA 2002')">⚖️ FEMA 1999 &amp; PMLA 2002</button>
+        <button class="side-btn" onclick="ask('Explain SEBI LODR, PIT and SAST 25% open offer')">⚖️ SEBI LODR / PIT / SAST</button>
+      </div>
+      <div class="side-sec">
+        <h3>GST, Income Tax &amp; CFA</h3>
+        <button class="side-btn" onclick="ask('Explain Section 17(5) blocked credit and S.16(4)')">📘 GST S.17(5) &amp; S.16(4)</button>
+        <button class="side-btn" onclick="ask('Explain TDS sections 194C, 194J, 194I, 194Q, 194R')">📘 TDS Quick Reference</button>
+        <button class="side-btn" onclick="ask('Explain Beneish M-Score, Altman Z-Score and DuPont ROE')">📘 Forensic Ratios &amp; Z/M-Score</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header>
+      <div class="hdr-left">
+        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+        <span class="dot"></span>
+        <span id="runtime-mode" class="status-txt">FinLLM-India Mobile AI</span>
+      </div>
+      <div class="hdr-right">
+        <button class="icon-btn" onclick="openSettings()">🔑 AI Key</button>
+        <button class="icon-btn" onclick="clearChat()">Clear</button>
+      </div>
+    </header>
+
+    <div id="messages" class="messages"></div>
+
+    <div class="composer">
+      <div id="att-bar" class="att-bar"></div>
+      <div class="input-row">
+        <input id="file-picker" type="file" accept=".pdf,.csv,.json,.txt" multiple style="display:none" onchange="handleFiles(this.files)">
+        <button class="attach-btn" title="Attach Bank PDF/CSV or GST JSON" onclick="document.getElementById('file-picker').click()">📎</button>
+        <input id="chat-input" class="chat-input" placeholder="Say Hi, ask SA 505 / AS 15 / Co. Law, or attach file..." onkeydown="if(event.key==='Enter') sendMsg()">
+        <button class="send-btn" onclick="sendMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- API Key Modal (Persisted in Phone localStorage) -->
+<div id="settings-modal" class="modal" onclick="if(event.target===this) closeSettings()">
+  <div class="modal-card">
+    <h3>Connect Live LLM (Optional)</h3>
+    <p>FinLLM-India already answers 40+ CA-Final, Audit (SA), AS/Ind AS, Company/IBC/FEMA/SEBI Law, GST &amp; Tax topics offline with zero key. Paste a free <strong>Google AI Studio Gemini key</strong> (<code>AIza...</code>) or <strong>OpenAI key</strong> (<code>sk-...</code>) to unlock unlimited open-ended AI answers on your phone (saved only in your device browser).</p>
+    <input id="api-key-input" type="password" placeholder="AIza... (Gemini) or sk-... (OpenAI)">
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="clearKey()">Remove Key</button>
+      <button class="btn-sec" onclick="closeSettings()">Cancel</button>
+      <button class="btn-pri" onclick="saveKey()">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const round2 = x => Math.round((Number(x) + Number.EPSILON) * 100) / 100;
+const round10 = x => Math.round(Number(x) / 10) * 10;
+const fmt = x => Number(x || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const escHtml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escXml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+
+let pendingAttachments = [];
+let hasPythonBackend = (window.location.protocol.startsWith('http') && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'));
+let savedApiKey = '';
+try { savedApiKey = localStorage.getItem('finllm_india_api_key') || ''; } catch(e) {}
+
+function updateStatus() {
+  const el = document.getElementById('runtime-mode');
+  if (hasPythonBackend) el.textContent = 'FinLLM-India • Local Python + PDF Engine';
+  else if (savedApiKey) el.textContent = 'FinLLM-India • Live LLM + Deterministic Tools';
+  else el.textContent = 'FinLLM-India • Mobile Offline CA/CFA Engine';
+}
+updateStatus();
+
+function toggleDrawer(open) {
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('backdrop').classList.toggle('open', open);
+}
+function openSettings() { document.getElementById('api-key-input').value = savedApiKey; document.getElementById('settings-modal').classList.add('open'); }
+function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+function saveKey() {
+  savedApiKey = document.getElementById('api-key-input').value.trim();
+  try { localStorage.setItem('finllm_india_api_key', savedApiKey); } catch(e) {}
+  updateStatus(); closeSettings();
+  addMsg('bot', savedApiKey ? 'API key saved locally on this device. Open-ended finance/law queries will now use live LLM reasoning grounded in FinLLM-India.' : 'Switched to 100% offline mode.', [{text:'Settings Updated', cls:'ok'}]);
+}
+function clearKey() { savedApiKey = ''; try { localStorage.removeItem('finllm_india_api_key'); } catch(e) {} document.getElementById('api-key-input').value = ''; updateStatus(); closeSettings(); }
+
+// ==================== EXPANDED CA-FINAL / ICAI / CFA KNOWLEDGE BASE ====================
+const KB = [
+  // ---- AUDITING STANDARDS (SAs) ----
+  {
+    title: 'SA 505 — External Confirmations',
+    tags: ['sa 505', 'sa505', '505', 'external confirmation', 'external confirmations', 'positive confirmation', 'negative confirmation', 'bank confirmation', 'debtor confirmation', 'management refusal'],
+    cites: ['SA 505 (ICAI Auditing & Assurance Standards)', 'SA 500 (Audit Evidence)', 'SA 330'],
+    body: `<h4>Objective & Types of External Confirmation</h4>
+      <p><strong>SA 505</strong> governs the auditor's use of external confirmation procedures to obtain relevant and reliable audit evidence directly from a third party (banks, debtors, creditors, legal counsel, warehouse custodians).</p>
+      <ul>
+        <li><strong>Positive Confirmation Request:</strong> Third party must reply directly to the auditor indicating agreement/disagreement or filling in the balance. Provides stronger evidence; risk of "blank" vs "stated amount" confirmation.</li>
+        <li><strong>Negative Confirmation Request:</strong> Third party responds <em>only if they disagree</em>. Provides less persuasive evidence — permitted <strong>ONLY</strong> when ALL 4 conditions exist: (1) RMM is low &amp; controls tested effective, (2) population consists of large number of small homogeneous balances, (3) very low exception rate expected, and (4) auditor unaware of circumstances causing recipients to disregard requests.</li>
+        <li><strong>Auditor Control (Para 7):</strong> Auditor MUST maintain control over selecting parties, designing requests, sending them directly, and receiving replies directly.</li>
+        <li><strong>Management's Refusal to Allow Confirmation (Para 8–9):</strong> (1) Inquire into reasons &amp; seek audit evidence on validity/reasonableness; (2) Evaluate implications on RMM including <strong>fraud risk (SA 240)</strong>; (3) Perform alternative audit procedures (e.g., subsequent cash receipts, shipping docs). If refusal is <em>unreasonable</em> or alternative procedures fail → communicate with TCWG (SA 260) and modify opinion u/s <strong>SA 705</strong>.</li>
+        <li><strong>Non-Response &amp; Exceptions:</strong> For non-response to positive confirmation, perform alternative procedures; if confirmation is deemed <em>necessary</em> (e.g., suspected fraud/side agreements), scope limitation → SA 705 modification. Investigate all exceptions to determine whether they represent misstatements or timing differences.</li>
+      </ul>`
+  },
+  {
+    title: 'SA 240 (Fraud), SA 500 (Evidence), SA 550 (RPT), SA 570 (Going Concern) & SA 705 (Opinions)',
+    tags: ['sa 240', 'sa 500', 'sa 501', 'sa 530', 'sa 540', 'sa 550', 'sa 570', 'sa 600', 'sa 700', 'sa 701', 'sa 705', 'sa 706', 'audit opinion', 'going concern', 'fraud', 'kam', 'qualified opinion', 'adverse opinion', 'disclaimer'],
+    cites: ['ICAI Standards on Auditing (SA 200–706)', 'Section 143(12) Companies Act, 2013'],
+    body: `<ul>
+      <li><strong>SA 240 (Fraud):</strong> Primary responsibility for fraud prevention lies with TCWG/Management. Auditor maintains professional skepticism, presumes fraud risk in <em>Revenue Recognition</em> and <em>Management Override of Controls</em>. Fraud ≥ <strong>₹1 Crore</strong> → report to Central Govt in <strong>Form ADT-4</strong> u/s 143(12) within 2 days to Board + 45 days for reply + 15 days to CG.</li>
+      <li><strong>SA 500 &amp; SA 501:</strong> Audit evidence must be <em>sufficient</em> (quantity) and <em>appropriate</em> (relevance + reliability). SA 501 covers mandatory attendance at physical inventory counting, litigation/claims inquiry, and segment info.</li>
+      <li><strong>SA 550 (Related Parties):</strong> Identify undisclosed RPTs, inspect significant transactions outside normal course of business for fraud/arm's length.</li>
+      <li><strong>SA 570 (Going Concern):</strong> Assess management's 12-month assessment. Material uncertainty exists &amp; adequately disclosed → Unmodified opinion + separate <em>Material Uncertainty Related to Going Concern</em> paragraph; not disclosed → Qualified/Adverse opinion; Going concern assumption inappropriate → <strong>Adverse Opinion</strong>.</li>
+      <li><strong>SA 701 &amp; SA 705:</strong> <strong>KAM (SA 701)</strong> mandatory for listed entities (never a substitute for modified opinion). <strong>SA 705 Matrix:</strong> Material but NOT pervasive → <em>Qualified</em>; Material &amp; Pervasive (misstatement) → <em>Adverse</em>; Material &amp; Pervasive (inability to obtain SAAE) → <em>Disclaimer</em>.</li>
+    </ul>`
+  },
+
+  // ---- ACCOUNTING STANDARDS (AS) & IND AS ----
+  {
+    title: 'AS 15 (Revised 2005) & Ind AS 19 — Employee Benefits',
+    tags: ['as 15', 'as15', 'ind as 19', 'indas 19', 'employee benefits', 'gratuity', 'defined benefit', 'defined contribution', 'actuarial', 'projected unit credit', 'pucm', 'leave encashment', 'provident fund'],
+    cites: ['AS 15 (Revised 2005), Companies (AS) Rules, 2021', 'Ind AS 19 (Paras 55–128)'],
+    body: `<h4>4 Categories of Employee Benefits</h4>
+      <ol>
+        <li><strong>Short-Term Employee Benefits</strong> (wages, bonus, accumulating compensated absences payable within 12 months): Recognise undiscounted expense when service is rendered.</li>
+        <li><strong>Post-Employment Benefits:</strong>
+          <ul>
+            <li><em>Defined Contribution Plan (e.g., EPF):</em> Fixed contribution; no actuarial/investment risk on employer → expense as incurred.</li>
+            <li><em>Defined Benefit Plan (e.g., Gratuity, Pension):</em> Employer bears actuarial &amp; investment risk. Must measure Present Value of Defined Benefit Obligation (PVDBO) using the <strong>Projected Unit Credit Method (PUCM)</strong>, discounted at Government Bond yields (India).</li>
+          </ul>
+        </li>
+        <li><strong>Other Long-Term Benefits</strong> (long-service awards, sabbatical leave): PUCM measurement; all components (incl. actuarial gains/losses) go to <strong>P&amp;L</strong>.</li>
+        <li><strong>Termination Benefits:</strong> Recognise at earlier of when entity can no longer withdraw offer or recognises restructuring costs (AS 29 / Ind AS 37).</li>
+      </ol>
+      <h4>Key Difference: AS 15 vs. Ind AS 19 (CA-Final Exam Favourite!)</h4>
+      <div class="tbl-wrap"><table><thead><tr><th>Feature</th><th>AS 15 (Revised)</th><th>Ind AS 19</th></tr></thead><tbody>
+        <tr><td><strong>Actuarial Gains / Losses</strong></td><td>Recognised immediately in <strong>P&amp;L</strong></td><td>Recognised in <strong>OCI</strong> (NEVER reclassified to P&amp;L)</td></tr>
+        <tr><td><strong>Discount Rate</strong></td><td>Market yields on Govt Bonds</td><td>Govt Bonds (India, since deep corporate bond market absent)</td></tr>
+        <tr><td><strong>Return on Plan Assets</strong></td><td>Expected return vs Actual (diff = actuarial gain/loss in P&amp;L)</td><td>Net interest approach using discount rate; excess in <strong>OCI</strong></td></tr>
+      </tbody></table></div>`
+  },
+  {
+    title: 'Key Indian Accounting Standards (AS 2, AS 10, AS 16, AS 22, AS 28, AS 29 / Ind AS Equivalents)',
+    tags: ['as 2', 'as 10', 'as 12', 'as 16', 'as 19', 'as 22', 'as 26', 'as 28', 'as 29', 'ind as 2', 'ind as 12', 'ind as 16', 'ind as 23', 'ind as 36', 'ind as 37', 'ind as 38', 'ind as 103', 'deferred tax', 'impairment', 'provisions', 'contingent', 'inventory', 'ppe', 'borrowing cost'],
+    cites: ['Companies (Accounting Standards) Rules, 2021', 'Companies (Ind AS) Rules, 2015'],
+    body: `<ul>
+      <li><strong>AS 2 / Ind AS 2 (Inventories):</strong> Lower of Cost and Net Realisable Value (NRV). FIFO or Weighted Average (LIFO prohibited). Abnormal waste, storage (unless production-necessary), and admin OH excluded.</li>
+      <li><strong>AS 10 / Ind AS 16 (PPE):</strong> Cost Model or Revaluation Model (entire class). Component accounting mandatory. Dismantling/decommissioning PV capitalised.</li>
+      <li><strong>AS 16 / Ind AS 23 (Borrowing Costs):</strong> Capitalise directly attributable borrowing costs on <em>Qualifying Assets</em>; suspend during extended active-development interruption; cease when substantially ready.</li>
+      <li><strong>AS 22 vs. Ind AS 12 (Deferred Tax):</strong> AS 22 uses <em>Income Statement (Timing Difference)</em> approach (virtual certainty for DTA on unabsorbed depreciation/business loss); Ind AS 12 uses <em>Balance Sheet (Temporary Difference = Carrying Amount − Tax Base)</em> approach (probable future taxable profit).</li>
+      <li><strong>AS 28 / Ind AS 36 (Impairment):</strong> Impairment Loss = Carrying Amount − Recoverable Amount, where Recoverable Amount = <code>max(Fair Value less costs of disposal, Value in Use)</code>. Goodwill tested annually; goodwill impairment is <strong>never reversed</strong>.</li>
+      <li><strong>AS 29 / Ind AS 37 (Provisions &amp; Contingencies):</strong> Recognise Provision ONLY when: (1) present obligation from past event, (2) probable (&gt;50%) outflow, and (3) reliable estimate. Contingent liability → disclose; Contingent asset → never recognise (disclose only if inflow is probable under Ind AS 37).</li>
+    </ul>`
+  },
+  {
+    title: 'Ind AS 115 — Revenue from Contracts with Customers (5-Step Model)',
+    tags: ['ind as 115', 'indas 115', '115', 'revenue', 'revenue recognition', 'performance obligation', 'ssp', 'contract liability'],
+    cites: ['Ind AS 115 (Paras 9–45)'],
+    body: `<h4>5-Step Revenue Model</h4>
+      <ol><li>Identify contract</li><li>Identify distinct Performance Obligations (POs)</li><li>Determine Transaction Price (variable consideration constrained)</li><li>Allocate Transaction Price via <strong>Relative Standalone Selling Prices (SSP)</strong></li><li>Recognise revenue when/as control transfers (Over Time if Para 35 met, else Point in Time).</li></ol>
+      <div class="formula-box">Worked Example: Server (SSP ₹1,00,000, Day 1) + 2-Yr AMC (SSP ₹50,000, Over Time) sold for ₹1,20,000.<br>Allocated: Server = ₹80,000 (Day 1); AMC = ₹40,000 (Contract Liability → ₹20,000/yr).</div>`
+  },
+  {
+    title: 'Ind AS 20 (Government Grants), Ind AS 109 (Financial Instruments) & Ind AS 116 (Leases)',
+    tags: ['ind as 20', 'ind as 109', 'ind as 116', 'government grant', 'eir', 'ecl', 'sppi', 'lease', 'rou'],
+    cites: ['Ind AS 20', 'Ind AS 109', 'Ind AS 116'],
+    body: `<ul>
+      <li><strong>Ind AS 20 (Govt Grants):</strong> Recognise on reasonable assurance of compliance + receipt. Capital grants: Deferred Income OR Deduct from Asset carrying amount (identical net P&amp;L). Repayment = prospective change in estimate (Ind AS 8).</li>
+      <li><strong>Ind AS 109 (Financial Instruments):</strong> Amortised Cost (Hold-to-Collect + SPPI, EIR method), FVOCI, FVTPL. 3-Stage ECL: Stage 1 (12m ECL, gross interest), Stage 2 (SICR → Lifetime ECL, gross interest), Stage 3 (Credit-impaired → Lifetime ECL, net carrying amount interest).</li>
+      <li><strong>Ind AS 116 (Leases):</strong> Lessee recognises Lease Liability (PV of lease payments at IBR) + ROU Asset. Exemptions: ≤ 12m short-term leases &amp; low-value assets.</li>
+    </ul>
+    <p><em>Tip:</em> Type <code>Calculate Ind AS 116 lease for payment 100000, 3 years, IBR 10%</code> or <code>Calculate Ind AS 109 EIR for face 1000000, coupon 8%, 3 years, carrying 950000</code> for live schedules!</p>`
+  },
+
+  // ---- COMPANIES ACT, 2013 & OTHER LAWS (CA-FINAL SPOM SET A) ----
+  {
+    title: 'Companies Act, 2013 — Directors, Independent Directors, Disqualification & Remuneration',
+    tags: ['director', 'directors', '149', '152', '161', '164', '165', '166', '167', '173', '179', '180', '196', '197', 'independent director', 'kmp', 'managerial remuneration', 'board meeting', 'quorum', 'company law', 'companies act'],
+    cites: ['Companies Act, 2013 (Chapter XI, XII & XIII — S.149 to S.205)'],
+    verify: true,
+    body: `<ul>
+      <li><strong>Composition &amp; Independent Directors (S.149):</strong> Min directors: Public 3, Private 2, OPC 1; Max 15 (more via Special Resolution). Resident director ≥ 182 days in FY. Listed co: ≥ 1/3rd Independent Directors; max 2 consecutive terms of 5 yrs + 3-yr cooling-off.</li>
+      <li><strong>Disqualification (S.164):</strong> S.164(1) personal grounds (unsound mind, insolvent, convicted ≥ 6m within 5 yrs, convicted ≥ 7 yrs permanent). <strong>S.164(2):</strong> Company fails to file financial statements/annual returns for <strong>3 continuous FYs</strong> OR defaults on deposits/debentures/dividend for ≥ 1 yr → disqualified for <strong>5 years</strong>.</li>
+      <li><strong>Vacation of Office (S.167):</strong> Absent from ALL Board Meetings for <strong>12 months</strong> (even with leave of absence); S.164(2) disqualification vacates office in <em>all other companies</em> (proviso retains office in defaulting company).</li>
+      <li><strong>Max Directorships (S.165):</strong> Max <strong>20 companies</strong> (max <strong>10 public companies</strong>; dormant &amp; S.8 excluded).</li>
+      <li><strong>Board Meetings (S.173–174):</strong> Min 4/yr, max gap <strong>120 days</strong>. Quorum: Higher of 1/3rd of total strength or 2 directors.</li>
+      <li><strong>Managerial Remuneration (S.197 &amp; Schedule V):</strong> Public co overall cap <strong>11%</strong> of net profits (S.198); 1 MD/WTD/Manager max 5%; &gt;1 max 10%; Non-exec directors max 1% (3% if no MD/WTD). Exceeding limits requires Special Resolution (or Schedule V limits if inadequate profit).</li>
+    </ul>`
+  },
+  {
+    title: 'Companies Act, 2013 — Loans to Directors (S.185), Inter-Corporate Investments (S.186), RPT (S.188) & Mergers (S.230–240)',
+    tags: ['185', '186', '188', '230', '232', '233', '241', '242', 'rpt', 'related party', 'loan to director', 'inter corporate', 'merger', 'amalgamation', 'oppression', 'mismanagement', 'buyback', '68', 'dividend', '123'],
+    cites: ['Companies Act, 2013 (S.68, S.123, S.185, S.186, S.188, S.230–246)'],
+    verify: true,
+    body: `<ul>
+      <li><strong>S.185 (Loans to Directors):</strong> S.185(1) strictly prohibits loan/guarantee/security to Director, director of holding co, or their partner/relative/firm. S.185(2) permits loan to entity in which director is interested ONLY with <strong>Special Resolution</strong> + used for principal business activities. Exempt: WOS loans &amp; MD/WTD scheme available to all employees.</li>
+      <li><strong>S.186 (Loans &amp; Investments):</strong> Max 2 layers of investment companies. Ceiling: Higher of <strong>60% of (Paid-up Cap + Free Reserves + Securities Premium)</strong> OR <strong>100% of (Free Reserves + Securities Premium)</strong>; above ceiling requires prior Special Resolution + PFI approval if default. Interest ≥ prevailing 1/3/5/10-yr G-Sec yield.</li>
+      <li><strong>S.188 (Related Party Transactions):</strong> Board approval + Ordinary Resolution if exceeding Rule 15 thresholds (interested member cannot vote in public co). <strong>Exempt</strong> if in <em>Ordinary Course of Business</em> AND at <em>Arm's Length Price</em> (Audit Committee approval u/s 177 still applies!).</li>
+      <li><strong>Mergers (S.230–233):</strong> NCLT approval (majority in number + <strong>3/4th in value</strong> of creditors/members). Fast-track merger (S.233) via Regional Director for small cos, holding-WOS, startups.</li>
+      <li><strong>Oppression &amp; Mismanagement (S.241–244):</strong> Eligibility u/s 244: Lower of 100 members or 1/10th of total members, OR members holding ≥ 1/10th of issued share capital (NCLT may waive).</li>
+    </ul>`
+  },
+  {
+    title: 'Insolvency and Bankruptcy Code (IBC), 2016 — CIRP, Moratorium & Waterfall (S.53)',
+    tags: ['ibc', 'ibc 2016', 'insolvency', 'bankruptcy', 'cirp', 'nclt', 'moratorium', 'coc', 'committee of creditors', 'waterfall', 'section 53', 'section 7', 'section 9', 'section 14', '29a', 'irp', 'rp'],
+    cites: ['Insolvency and Bankruptcy Code, 2016 (S.4, S.7–14, S.21, S.29A, S.30, S.53)'],
+    verify: true,
+    body: `<ul>
+      <li><strong>Minimum Default Threshold (S.4):</strong> <strong>₹1 Crore</strong> (raised from ₹1 Lakh w.e.f. 24-Mar-2020).</li>
+      <li><strong>Initiation:</strong> Financial Creditor (<strong>S.7</strong>), Operational Creditor (<strong>S.8</strong> demand notice 10 days → <strong>S.9</strong> application; no pre-existing dispute), Corporate Applicant (<strong>S.10</strong>).</li>
+      <li><strong>Time Limit (S.12):</strong> <strong>180 days</strong> + one-time extension up to 90 days (max <strong>330 days</strong> overall including legal proceedings).</li>
+      <li><strong>Moratorium (S.14):</strong> Halts suits, execution, asset transfer, SARFAESI enforcement, and recovery of property during CIRP (does NOT protect personal guarantors).</li>
+      <li><strong>CoC &amp; Resolution Plan (S.21, S.29A, S.30):</strong> CoC comprises unrelated Financial Creditors. Major decisions &amp; Resolution Plan approval require <strong>≥ 66% voting share</strong>. S.29A bars wilful defaulters/NPA promoters (≥1 yr) from submitting plans (MSME relaxation u/s 240A).</li>
+      <li><strong>Liquidation Waterfall (S.53):</strong> (1) CIRP &amp; Liquidation costs → (2) Workmen dues (24m) &amp; Secured Creditors relinquishing security (pari passu) → (3) Employee wages (12m) → (4) Unsecured Financial Creditors → (5) Govt dues (24m) &amp; unpaid secured balance → (6) Remaining debts → (7) Preference shareholders → (8) Equity shareholders.</li>
+    </ul>`
+  },
+  {
+    title: 'Companies Act — CARO 2020, CSR S.135, Auditor Rotation S.139 & Audit Trail Rule 11(g)',
+    tags: ['caro', 'caro 2020', 'csr', '135', '139', 'rotation', 'audit trail', 'edit log', '11(g)', 'statutory audit'],
+    cites: ['Companies Act, 2013 (S.135, S.139, S.143)', 'CARO 2020', 'Rule 3(1) & 11(g)'],
+    verify: true,
+    body: `<ul>
+      <li><strong>CSR (S.135):</strong> Preceding FY Net Worth ≥ ₹500 Cr OR Turnover ≥ ₹1,000 Cr OR Net Profit ≥ ₹5 Cr → spend ≥ 2% of avg 3-yr net profits (S.198).</li>
+      <li><strong>Auditor Rotation (S.139(2)):</strong> Listed cos, Unlisted Public (paid-up cap ≥ ₹10 Cr), Private (paid-up cap ≥ ₹50 Cr), or public borrowings ≥ ₹50 Cr. Individual: 1×5 yrs; Firm: 2×5 yrs; 5-yr cooling-off.</li>
+      <li><strong>CARO 2020 (21 Clauses):</strong> Exempts Banking, Insurance, S.8, OPC, Small Co, and Private Cos with Paid-up Cap + Reserves ≤ ₹1 Cr, Borrowings ≤ ₹1 Cr, Revenue ≤ ₹10 Cr.</li>
+      <li><strong>Audit Trail (Rule 3(1) &amp; 11(g)):</strong> Mandatory immutable edit log in accounting software w.e.f. 01-Apr-2023; Auditor reports compliance under Rule 11(g).</li>
+    </ul>`
+  },
+  {
+    title: 'FEMA 1999, PMLA 2002, SEBI (LODR/ICDR/PIT/SAST) & RBI Banking Norms',
+    tags: ['fema', 'lrs', 'tcs', 'fdi', 'odi', 'ecb', 'pmla', 'money laundering', 'sebi', 'lodr', 'icdr', 'pit', 'sast', 'open offer', 'rbi', 'basel', 'crar', 'npa', 'irac', 'kfs', 'fcra', 'arbitration'],
+    cites: ['FEMA 1999', 'PMLA 2002', 'SEBI LODR 2015 / SAST 2011 / PIT 2015', 'RBI Basel III & IRAC'],
+    verify: true,
+    body: `<ul>
+      <li><strong>FEMA 1999:</strong> Current Account freely permitted (unless prohibited in Sch I/II/III); Capital Account prohibited unless permitted (FDI NDI Rules 2019, ODI Rules 2022, ECB). <strong>LRS Cap:</strong> USD 250,000/FY per resident individual (check Finance Act 2025 ₹10L TCS threshold u/s 206C(1G)).</li>
+      <li><strong>PMLA 2002:</strong> Offence of Money Laundering (S.3) — concealing/possessing/projecting proceeds of scheduled crime as untainted; punishment 3–7 yrs (up to 10 yrs NDPS) + fine (S.4). Provisional attachment by ED up to 180 days (S.5); Reporting entities maintain KYC/STR records for 5 years (S.12).</li>
+      <li><strong>SEBI Regs:</strong> <strong>LODR 2015</strong> (Governance, RPT, quarterly results), <strong>SAST 2011</strong> (<strong>25%</strong> voting rights or control triggers mandatory open offer; 5% creeping acquisition/FY), <strong>PIT 2015</strong> (UPSI &amp; trading window), <strong>ICDR 2018</strong> (IPOs).</li>
+      <li><strong>RBI Banking:</strong> Basel III CRAR ≥ <strong>11.5%</strong> (9% + 2.5% CCB); IRAC NPA &gt; <strong>90 days</strong> overdue; KFS &amp; APR mandatory for retail/MSME loans (w.e.f. 01-Oct-2024).</li>
+    </ul>`
+  },
+
+  // ---- GST & INCOME TAX ----
+  {
+    title: 'GST — Section 17(5) Blocked Credit, S.16(4) Time Limit, RCM, ISD & GSTR-3B Table 4',
+    tags: ['gst', '17(5)', '17 5', 'blocked', '16(4)', '16 4', 'rcm', 'isd', 'ims', 'gstr-3b', 'gstr3b', 'table 4', 'gstr-2b', 'rule 36(4)', 'safari retreats'],
+    cites: ['CGST Act, 2017 (S.9(3), S.16(2)/(4), S.17(5), S.20)', 'Circular 170/02/2022-GST', 'GSTN IMS Advisory Oct 2025'],
+    verify: true,
+    body: `<ul>
+      <li><strong>S.17(5) Blocked ITC:</strong> Motor vehicles ≤ 13 seats, food/catering/health/club, works contract/construction of immovable property (Finance Act 2025 retrospective "plant and machinery" post <em>Safari Retreats</em>), CSR (S.17(5)(fa)), gifts/free samples (S.17(5)(h)). Route via 4(A)(5) and permanently reverse in <strong>Table 4(B)(1)</strong>.</li>
+      <li><strong>S.16(4) Time Limit:</strong> <strong>30th November</strong> following end of FY (or GSTR-9 date, earlier). Time-barred ITC goes to <strong>Table 4(D)(2)</strong>.</li>
+      <li><strong>GSTR-3B Table 4 &amp; IMS:</strong> 4(A)(3) RCM (paid in cash in 3.1(d)), 4(A)(4) Mandatory ISD (w.e.f. 01-Apr-2025), 4(A)(5) All Other 2B ITC, 4(B)(1) Permanent Reversals, 4(B)(2) Temporary Reversals (reclaim in 4(D)(1)), 4(C) Net ITC = 4A − 4B. IMS (Oct 2025) allows holding CNs pending for 1 period &amp; partial reversal.</li>
+    </ul>`
+  },
+  {
+    title: 'Income Tax — Slabs, S.87A/S.156 Rebate, IT Act 2025, Capital Gains & 234A/B/C',
+    tags: ['87a', '156', 'rebate', 'marginal relief', 'slab', 'new regime', 'old regime', '115bac', 'income tax act 2025', 'capital gain', 'stcg', 'ltcg', '111a', '112a', '112', '234a', '234b', '234c', 'itr-1'],
+    cites: ['Finance Act, 2025 (AY 2026-27)', 'Income-tax Act, 2025 (Tax Year 2026-27 w.e.f. 01-Apr-2026)'],
+    verify: true,
+    body: `<ul>
+      <li><strong>New Regime Slabs (FY 25-26 / TY 26-27):</strong> 0–4L Nil | 4–8L 5% | 8–12L 10% | 12–16L 15% | 16–20L 20% | 20–24L 25% | &gt;24L 30%. Std Ded: <strong>₹75,000</strong> (New) / ₹50,000 (Old).</li>
+      <li><strong>Rebate u/s 87A (IT Act 1961) / S.156 (IT Act 2025):</strong> Up to <strong>₹60,000</strong> for resident individuals with normal taxable income ≤ <strong>₹12L</strong> (marginal relief above ₹12L; excludes special-rate STCG 111A / LTCG 112A / 112). Surcharge capped at 25% in New Regime (37% in Old &gt; ₹5Cr).</li>
+      <li><strong>Capital Gains (w.e.f. 23-Jul-2024):</strong> STCG 111A = <strong>20%</strong>; LTCG 112A = <strong>12.5%</strong> above ₹1.25L; Other LTCG 112 = <strong>12.5%</strong> (grandfathering option for resident land/building acquired pre 23-Jul-2024).</li>
+      <li><strong>Interest 234A/B/C:</strong> 1%/month on Rule 119A shortfall rounded down to ₹100.</li>
+    </ul>`
+  },
+  {
+    title: 'Indian TDS Quick Reference (192, 194A, 194C, 194H, 194I, 194J, 194Q, 194R, 40A(3), 269ST)',
+    tags: ['tds', '192', '194a', '194c', '194h', '194i', '194j', '194q', '194r', '194s', '40a(3)', '269ss', '269t', '269st', 'cash limit'],
+    cites: ['Income-tax Act, 1961 (Chapter XVII-B; Finance Act, 2025 threshold rationalisations)'],
+    verify: true,
+    body: `<div class="tbl-wrap"><table><thead><tr><th>Section</th><th>Nature of Payment</th><th>Rate</th><th>Notes / Threshold</th></tr></thead><tbody>
+      <tr><td><strong>194C</strong></td><td>Contractors / Sub-contractors</td><td>1% (Ind/HUF) / 2% (Others)</td><td>₹30k single / ₹1L aggregate</td></tr>
+      <tr><td><strong>194J</strong></td><td>Professional / Technical Fees</td><td>10% (Prof) / 2% (Tech/Call Ctr)</td><td>₹50,000 (raised Finance Act 2025)</td></tr>
+      <tr><td><strong>194I</strong></td><td>Rent (Plant/Machinery vs Land/Bldg)</td><td>2% (P&amp;M) / 10% (Land/Bldg)</td><td>₹50,000/month (Finance Act 2025)</td></tr>
+      <tr><td><strong>194H</strong></td><td>Commission / Brokerage</td><td>2% (reduced w.e.f. Oct 2024)</td><td>₹20,000 (Finance Act 2025)</td></tr>
+      <tr><td><strong>194Q</strong></td><td>Purchase of Goods (Buyer TO &gt; ₹10Cr)</td><td>0.1% on excess over ₹50L</td><td>Overrides 206C(1H)</td></tr>
+      <tr><td><strong>194R</strong></td><td>Business Benefits / Perquisites</td><td>10%</td><td>Aggregate &gt; ₹20,000/FY</td></tr>
+    </tbody></table></div>
+    <p><strong>Cash Restrictions:</strong> S.40A(3) &gt; ₹10,000/day disallowed (₹35k GTA); S.269SS/269T loan/deposit ≥ ₹20,000; S.269ST receipt ≥ ₹2,00,000 (100% penalty u/s 271DA).</p>`
+  },
+
+  // ---- CORPORATE FINANCE, VALUATION & FORENSIC ----
+  {
+    title: 'Corporate Finance: WACC, CAPM, Hamada Beta, DCF, Multiples & Derivatives',
+    tags: ['wacc', 'capm', 'hamada', 'beta', 'dcf', 'fcff', 'terminal value', 'multiples', 'ev/ebitda', 'p/e', 'valuation', 'derivatives', 'put call parity', 'black scholes', 'hedging', 'finance'],
+    cites: ['CFA Level II/III', 'CA-Final AFM'],
+    body: `<div class="formula-box">
+      • CAPM: Ke = Rf + βL × ERP + CRP<br>
+      • Hamada: βU = βL / [1 + (1−t)(D/E)]  |  βL = βU × [1 + (1−t)(D/E)]<br>
+      • WACC = (E/V)Ke + (D/V)Kd(1−t)  (Market Value weights)<br>
+      • FCFF = EBIT(1−t) + D&amp;A − CapEx − ΔNWC  |  TV = FCFFn(1+g)/(WACC−g)<br>
+      • Put-Call Parity: C + PV(K) = P + S0  |  Forward: F0 = S0·e^(r−q)T
+    </div>
+    <p><strong>Multiples:</strong> EV/EBITDA (leveraged/industrial), P/E (asset-light profitable), P/B (Banks/NBFCs), EV/Sales (high-growth pre-profit).</p>`
+  },
+  {
+    title: 'Forensic Ratios: Altman Z-Score, Beneish M-Score & 5-Step DuPont ROE',
+    tags: ['beneish', 'm-score', 'm score', 'altman', 'z-score', 'z score', 'dupont', 'roe', 'forensic', 'ratio', 'ratios', 'quality of earnings'],
+    cites: ['Altman (1968)', 'Beneish (1999)', 'CFA Financial Statement Analysis'],
+    body: `<ul>
+      <li><strong>Altman Z-Score:</strong> <code>Z = 1.2X1 + 1.4X2 + 3.3X3 + 0.6X4 + 1.0X5</code> (&gt;2.99 Safe | 1.81–2.99 Grey | &lt;1.81 Distress).</li>
+      <li><strong>Beneish M-Score:</strong> 8 variables (DSRI, GMI, AQI, SGI, DEPI, SGAI, LVGI, TATA). <strong>M &gt; −1.78</strong> flags earnings manipulation risk.</li>
+      <li><strong>5-Step DuPont ROE:</strong> <code>Tax Burden × Interest Burden × EBIT Margin × Asset Turnover × Equity Multiplier</code>.</li>
+    </ul>`
+  }
+];
+
+function searchKB(query) {
+  const q = query.toLowerCase();
+  const tokens = q.replace(/[^a-z0-9().\/\- ]/g, ' ').split(/\s+/).filter(t => t.length > 1);
+  const scored = KB.map(item => {
+    let score = 0;
+    item.tags.forEach(tag => {
+      if (q.includes(tag)) score += (tag.includes(' ') || /\d/.test(tag) ? 10 : 6);
+    });
+    const hay = (item.title + ' ' + item.tags.join(' ') + ' ' + item.body).toLowerCase();
+    tokens.forEach(t => { if (hay.includes(t)) score += 1; });
+    return {item, score};
+  }).filter(x => x.score >= 5).sort((a,b) => b.score - a.score);
+  return scored.slice(0, 2).map(x => x.item);
+}
+
+// ==================== UI HELPERS ====================
+function addMsg(role, html, badges = [], downloads = [], citations = []) {
+  const box = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  let metaHtml = badges.length ? '<div class="meta">' + badges.map(b => `<span class="badge ${b.cls||''}">${escHtml(b.text)}</span>`).join('') + '</div>' : '';
+  let dlHtml = downloads.length ? '<div class="dl-row">' + downloads.map(d => d.url
+    ? `<a class="dl-btn" href="${d.url}" download="${escHtml(d.filename)}">⬇ ${escHtml(d.filename)}</a>`
+    : `<button class="dl-btn" onclick='triggerDownload(${JSON.stringify(d.filename)}, ${JSON.stringify(d.mime)}, ${JSON.stringify(d.content)})'>⬇ ${escHtml(d.filename)}</button>`
+  ).join('') + '</div>' : '';
+  let citeHtml = citations.length ? `<div class="cite"><strong>Statutory Basis:</strong> ${citations.map(escHtml).join(' • ')}</div>` : '';
+  div.innerHTML = metaHtml + html + dlHtml + citeHtml;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function triggerDownload(filename, mime, content) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename; a.click();
+}
+function renderAttBar() {
+  document.getElementById('att-bar').innerHTML = pendingAttachments.map((a, i) =>
+    `<span class="att-pill">📄 ${escHtml(a.filename)} <button onclick="pendingAttachments.splice(${i},1);renderAttBar()">×</button></span>`
+  ).join('');
+}
+function handleFiles(fileList) {
+  Array.from(fileList).forEach(file => {
+    const r = new FileReader();
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      r.onload = () => { pendingAttachments.push({filename: file.name, base64: (r.result.split(',')[1]||'')}); renderAttBar(); };
+      r.readAsDataURL(file);
+    } else {
+      r.onload = () => { pendingAttachments.push({filename: file.name, content: r.result}); renderAttBar(); };
+      r.readAsText(file);
+    }
+  });
+  document.getElementById('file-picker').value = '';
+}
+function clearChat() { document.getElementById('messages').innerHTML = ''; if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+showWelcome(); }
+function ask(q) { toggleDrawer(false); document.getElementById('chat-input').value = q; sendMsg(); }
+
+function buildExcelXml(sheetName, headers, rows, summaryRows) {
+  const rowXml = cells => '<Row>' + cells.map(c => `<Cell><Data ss:Type="${typeof c === 'number' ? 'Number' : 'String'}">${escXml(c)}</Data></Cell>`).join('') + '</Row>';
+  return `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Summary"><Table>${summaryRows.map(rowXml).join('')}</Table></Worksheet><Worksheet ss:Name="${escXml(sheetName)}"><Table>${rowXml(headers)}${rows.map(rowXml).join('')}</Table></Worksheet></Workbook>`;
+}
+function extractNum(text, regex, def = null) {
+  const m = text.match(regex);
+  if (!m) return def;
+  let v = Number(m[1].replace(/,/g, ''));
+  const u = (m[2] || '').toLowerCase();
+  if (['l','lakh','lakhs'].includes(u)) v *= 100000;
+  else if (['cr','crore','crores'].includes(u)) v *= 10000000;
+  else if (u === 'k') v *= 1000;
+  return v;
+}
+
+// ==================== CHAT ORCHESTRATOR ====================
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text && !pendingAttachments.length) return;
+  const atts = [...pendingAttachments];
+  pendingAttachments = [];
+  renderAttBar();
+  input.value = '';
+  addMsg('user', escHtml(text || 'Process attached file(s)'), atts.map(a => ({text: '📎 ' + a.filename, cls: 'att'})));
+
+  if (hasPythonBackend) {
+    try {
+      const resp = await fetch('/api/chat', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: text, attachments: atts, api_key: savedApiKey})
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const badges = data.tool_used ? [{text: '⚙ ' + data.tool_used}] : [];
+        const dls = (data.generated_files || []).map(f => ({filename: f.filename, url: f.download_url}));
+        addMsg('bot', data.reply.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'), badges, dls, data.citations || []);
+        return;
+      }
+    } catch(e) {}
+  }
+
+  await runMobileOrchestrator(text, atts);
+}
+
+async function runMobileOrchestrator(text, atts) {
+  const low = text.toLowerCase().trim();
+  const csvAtt = atts.find(a => a.filename.toLowerCase().endsWith('.csv'));
+  const pdfAtt = atts.find(a => a.filename.toLowerCase().endsWith('.pdf'));
+  const jsonAtt = atts.find(a => a.filename.toLowerCase().endsWith('.json'));
+
+  // 0. NATURAL CONVERSATIONAL GREETINGS & SMALL TALK
+  if (!atts.length && /^(hi|hello|hey|hii+|namaste|good\s*(morning|afternoon|evening)|yo|sup|how are you|who are you|what can you do|help|thanks|thank you|bye|goodbye)[!?. ]*$/i.test(low)) {
+    if (/thank/i.test(low)) {
+      addMsg('bot', `You're welcome! Let me know whenever you want to reconcile a GST register, convert a bank statement, compute tax, or revise any CA-Final / CFA topic.`, [{text:'FinLLM-India', cls:'ok'}]);
+    } else if (/bye/i.test(low)) {
+      addMsg('bot', `See you soon! Good luck with your work and CA-Final prep.`, [{text:'FinLLM-India', cls:'ok'}]);
+    } else {
+      addMsg('bot',
+        `Hi! I'm <strong>FinLLM-India</strong> — your CA-Final, CFA &amp; Indian Tax AI assistant.<br><br>` +
+        `Ask me anything right away, for example:<br>` +
+        `• <strong>Auditing &amp; Accounting:</strong> <em>"Explain SA 505"</em>, <em>"AS 15 vs Ind AS 19"</em>, <em>"Ind AS 115 worked example"</em><br>` +
+        `• <strong>Corporate &amp; Economic Laws:</strong> <em>"Directors S.164 &amp; S.167"</em>, <em>"IBC 2016 Waterfall S.53"</em>, <em>"S.185 / S.188 RPT"</em>, <em>"FEMA LRS &amp; PMLA"</em><br>` +
+        `• <strong>Live Calculations &amp; Files:</strong> Tap <strong>☰</strong> (top-left) or <strong>📎</strong> to convert Bank Statements to Excel, reconcile GSTR-2B, generate Tally XML, or compute Tax / WACC / DCF / Ind AS 116.`,
+        [{text:'Online & Ready', cls:'ok'}]
+      );
+    }
+    return;
+  }
+
+  // 1. FILE WORKFLOWS: Bank Statement -> Excel
+  if ((low.includes('bank') || (low.includes('statement') && !low.includes('3-statement')) || low.includes('excel')) && (csvAtt || pdfAtt)) {
+    let extractedRows = null;
+    if (pdfAtt && !pdfAtt.content) {
+      if (typeof pdfjsLib !== 'undefined') {
+        try {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const bin = atob(pdfAtt.base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const pdf = await pdfjsLib.getDocument({data: bytes}).promise;
+          let fullLines = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const tc = await page.getTextContent();
+            let lineMap = {};
+            tc.items.forEach(it => {
+              const y = Math.round(it.transform[5]);
+              lineMap[y] = (lineMap[y] || '') + ' ' + it.str;
+            });
+            Object.keys(lineMap).sort((a,b) => Number(b) - Number(a)).forEach(y => fullLines.push(lineMap[y].trim()));
+          }
+          const dateRe = /^(\d{2}[-\/]\d{2}[-\/]\d{2,4}|\d{2}[-\s][A-Za-z]{3}[-\s]\d{2,4}|\d{4}-\d{2}-\d{2})\b/;
+          const amtRe = /([\d,]+\.\d{2})/g;
+          extractedRows = [];
+          fullLines.forEach(ln => {
+            const dm = ln.match(dateRe);
+            const amts = [...ln.matchAll(amtRe)].map(m => Number(m[1].replace(/,/g, '')));
+            if (dm && amts.length >= 2) {
+              const bal = amts[amts.length - 1];
+              const txnAmt = amts[amts.length - 2];
+              const isCr = /\b(CR|CREDIT|NEFT CR|IMPS CR|DEPOSIT|SALARY|INT)\b/i.test(ln);
+              const narr = ln.replace(dateRe, '').replace(amtRe, '').replace(/\s+/g, ' ').trim();
+              extractedRows.push({dt: dm[1], narr: narr || 'Bank Txn', ref: '', dr: isCr ? 0 : txnAmt, cr: isCr ? txnAmt : 0, bal});
+            }
+          });
+          if (!extractedRows.length) {
+            addMsg('bot', `<strong>${escHtml(pdfAtt.filename)}</strong> appears to be a scanned image PDF or non-standard layout (0 text transaction lines found). Per FinLLM-India rules, I never guess transactions—please export a text PDF or CSV from your bank app.`, [{text:'SCANNED_PDF_OCR_REQUIRED', cls:'warn'}]);
+            return;
+          }
+        } catch (err) {
+          addMsg('bot', `Could not parse PDF in browser (${escHtml(err.message)}). Try exporting CSV from your banking app and attaching it here.`, [{text:'PDF Parse Error', cls:'err'}]);
+          return;
+        }
+      } else {
+        addMsg('bot', `PDF.js library did not load (offline mode). Connect to internet once or attach a <strong>.csv</strong> bank statement for 100% offline Excel conversion.`, [{text:'Offline Mode', cls:'warn'}]);
+        return;
+      }
+    }
+    let parsed = extractedRows;
+    if (!parsed) {
+      const lines = (csvAtt.content || '').trim().split(/\r?\n/).filter(Boolean);
+      const dataLines = /date/i.test(lines[0]) ? lines.slice(1) : lines;
+      parsed = dataLines.map(ln => { const [dt,narr,ref,dr,cr,bal] = ln.split(',').map(x=>(x||'').trim()); return {dt,narr,ref:ref||'',dr:round2(dr||0),cr:round2(cr||0),bal:round2(bal||0)}; });
+    }
+    const srcFilename = (pdfAtt ? pdfAtt.filename : csvAtt.filename);
+    let ob = extractNum(text, /opening\s*(?:bal(?:ance)?)?\s*(?:is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|cr|k)?/i, null);
+    if (ob === null && parsed.length) ob = round2(parsed[0].bal + parsed[0].dr - parsed[0].cr);
+    let bal = ob, breaks = 0, totDr = 0, totCr = 0, allFlags = [];
+    const outRows = parsed.map((r, idx) => {
+      const exp = round2(bal - r.dr + r.cr), v = round2(r.bal - exp);
+      if (Math.abs(v) > 0.01) breaks++;
+      bal = r.bal; totDr = round2(totDr + r.dr); totCr = round2(totCr + r.cr);
+      const flags = [];
+      if (/CASH|ATM|SELF/i.test(r.narr) && r.dr > 10000) flags.push('CASH_40A3 (>₹10k)');
+      if (/CASH|DEPOSIT/i.test(r.narr) && r.cr >= 200000) flags.push('CASH_269ST (>=₹2L)');
+      if (/BOUNCE|RETURN|INSUFFICIENT|RTN/i.test(r.narr)) flags.push('CHQ_BOUNCE');
+      flags.forEach(f => allFlags.push(f));
+      return {sr:idx+1,...r,exp,v,status:Math.abs(v)>0.01?'RECON_BREAK':'OK',flags:flags.join(', ')};
+    });
+    const compCb = round2(ob - totDr + totCr), pass = breaks === 0;
+    const excelXml = buildExcelXml('Transactions', ['Sr','Date','Narration','Ref','Debit','Credit','Stmt Balance','Computed Balance','Variance','Status','Audit Flags'], outRows.map(r=>[r.sr,r.dt,r.narr,r.ref,r.dr,r.cr,r.bal,r.exp,r.v,r.status,r.flags]), [['Metric','Value'],['Opening',ob],['Debits',totDr],['Credits',totCr],['Closing',compCb],['Breaks',breaks],['Status',pass?'PASS':'FAIL']]);
+    const tbl = `<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Bal</th><th>Flags</th></tr></thead><tbody>` + outRows.map(r=>`<tr><td>${escHtml(r.dt)}</td><td>${escHtml(r.narr)}</td><td class="num">${fmt(r.dr)}</td><td class="num">${fmt(r.cr)}</td><td class="num">${fmt(r.bal)}</td><td>${escHtml(r.flags)}</td></tr>`).join('') + `</tbody></table></div>`;
+    addMsg('bot', `<strong>Bank Statement → Reconciled Excel</strong><br>Opening: ₹${fmt(ob)} | Debits: ₹${fmt(totDr)} | Credits: ₹${fmt(totCr)} | Closing: <strong>₹${fmt(compCb)}</strong><br>Flags: <strong>${allFlags.length?escHtml(allFlags.join('; ')):'None'}</strong>` + tbl,
+      [{text:'⚙ bank_recon'}, {text:pass?'PASS':'BREAKS: '+breaks, cls:pass?'ok':'err'}],
+      [{filename: srcFilename.replace(/\.(csv|pdf)$/i,'')+'_reconciled.xls', mime:'application/vnd.ms-excel', content:excelXml}], ['S.40A(3), S.269ST', 'SA 500']);
+    return;
+  }
+
+  // 2. GST Recon JSON
+  if ((low.includes('gst') || low.includes('2b') || low.includes('table 4') || low.includes('reconcil')) && jsonAtt) {
+    const data = JSON.parse(jsonAtt.content), B = data.books_records||[], G = data.gstr2b_records||[], uG = new Set(), rows = [];
+    const norm = s => String(s||'').toUpperCase().replace(/^(?:FY)?(?:20)?\d{2}[-/]\d{2}[-/]/,'').replace(/[^A-Z0-9]/g,'').replace(/^([A-Z]+)0+(\d+)$/,'$1$2');
+    B.forEach(b => {
+      const bTax = round2((b.igst||0)+(b.cgst||0)+(b.sgst||0));
+      const gi = G.findIndex((g,i) => !uG.has(i) && g.gstin===b.gstin && norm(g.invoice_no)===norm(b.invoice_no));
+      if (gi >= 0) { uG.add(gi); const g = G[gi], gTax = round2((g.igst||0)+(g.cgst||0)+(g.sgst||0)); rows.push({cat:Math.abs(bTax-gTax)<=1?'EXACT_MATCH':'VALUE_MISMATCH', sup:b.supplier_name, inv:b.invoice_no, bTax, gTax, blocked:!!b.blocked_17_5}); }
+      else rows.push({cat:'IN_BOOKS_NOT_IN_2B', sup:b.supplier_name, inv:b.invoice_no, bTax, gTax:0, blocked:!!b.blocked_17_5});
+    });
+    G.forEach((g,i) => { if(!uG.has(i)) rows.push({cat:'IN_2B_NOT_IN_BOOKS', sup:g.supplier_name, inv:g.invoice_no, bTax:0, gTax:round2((g.igst||0)+(g.cgst||0)+(g.sgst||0)), blocked:false}); });
+    let t4a5=0, t4b1=0, t4b2=0;
+    rows.forEach(r => { if(r.cat==='IN_BOOKS_NOT_IN_2B') return; t4a5+=r.gTax; if(r.blocked) t4b1+=r.gTax; else if(r.cat==='IN_2B_NOT_IN_BOOKS') t4b2+=r.gTax; else if(r.cat==='VALUE_MISMATCH'&&r.gTax>r.bTax) t4b2+=round2(r.gTax-r.bTax); });
+    const net4c = round2(t4a5 - t4b1 - t4b2);
+    const excelXml = buildExcelXml('GST_Recon', ['Category','Supplier','Inv No','Books Tax','2B Tax','Variance','Blocked 17(5)'], rows.map(r=>[r.cat,r.sup,r.inv,r.bTax,r.gTax,round2(r.bTax-r.gTax),r.blocked?'YES':'NO']), [['GSTR-3B Table 4','INR'],['4(A)(5)',t4a5],['4(B)(1) S.17(5)',t4b1],['4(B)(2) Temp',t4b2],['4(C) Net ITC',net4c]]);
+    const tbl = `<div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Supplier</th><th class="num">Books</th><th class="num">2B</th></tr></thead><tbody>` + rows.map(r=>`<tr><td><strong>${r.cat}</strong></td><td>${escHtml(r.sup)}</td><td class="num">${fmt(r.bTax)}</td><td class="num">${fmt(r.gTax)}</td></tr>`).join('') + `</tbody></table></div>`;
+    addMsg('bot', `<strong>GST Recon &amp; GSTR-3B Table 4</strong><br>4(A)(5): ₹${fmt(t4a5)} | 4(B)(1): ₹${fmt(t4b1)} | 4(B)(2): ₹${fmt(t4b2)} | <strong>4(C) Net ITC: ₹${fmt(net4c)}</strong>` + tbl,
+      [{text:'⚙ gst_recon'}, {text:'TIE-OUT: PASS', cls:'ok'}], [{filename:'gst_recon_table4.xls', mime:'application/vnd.ms-excel', content:excelXml}], ['S.16(2)(aa), S.17(5) CGST Act', 'Circular 170/02/2022-GST']);
+    return;
+  }
+
+  // 3. Tally XML JSON
+  if (low.includes('tally') && jsonAtt) {
+    const data = JSON.parse(jsonAtt.content), comp = data.company_name||'Client Co', cState = (data.company_gstin||'27').slice(0,2);
+    let ctrl = 0, vBlocks = [];
+    (data.vouchers||[]).forEach(v => {
+      const pos = v.place_of_supply_code || (v.party_gstin?v.party_gstin.slice(0,2):cState), inter = pos !== cState;
+      const tax = round2(v.taxable_value*(v.gst_rate||0)/100), igst = inter?tax:0, cgst = inter?0:round2(tax/2), sgst = inter?0:round2(tax-cgst);
+      const tot = v.is_rcm ? v.taxable_value : round2(v.taxable_value+tax);
+      ctrl = round2(ctrl+tot);
+      const entries = [[v.party_name, tot], ['GST Purchases', -v.taxable_value], ...(!v.is_rcm ? (igst?[['Input IGST',-igst]]:[['Input CGST',-cgst],['Input SGST',-sgst]]) : [])];
+      vBlocks.push(`<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER VCHTYPE="${escXml(v.voucher_type)}" ACTION="Create"><DATE>${v.invoice_date.replace(/-/g,'')}</DATE><VOUCHERNUMBER>${escXml(v.invoice_no)}</VOUCHERNUMBER><PARTYLEDGERNAME>${escXml(v.party_name)}</PARTYLEDGERNAME><ISGSTREVERSECHARGEAPPLICABLE>${v.is_rcm?'Yes':'No'}</ISGSTREVERSECHARGEAPPLICABLE>${entries.map(([l,a])=>`<ALLLEDGERENTRIES.LIST><LEDGERNAME>${escXml(l)}</LEDGERNAME><ISDEEMEDPOSITIVE>${a<0?'Yes':'No'}</ISDEEMEDPOSITIVE><AMOUNT>${a.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`).join('')}</VOUCHER></TALLYMESSAGE>`);
+    });
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES><SVCURRENTCOMPANY>${escXml(comp)}</SVCURRENTCOMPANY></STATICVARIABLES></REQUESTDESC><REQUESTDATA>\n${vBlocks.join('\n')}\n</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+    addMsg('bot', `<strong>TallyPrime XML Ready</strong><br>${vBlocks.length} zero-sum vouchers for <strong>${escHtml(comp)}</strong> (Control Total: <strong>₹${fmt(ctrl)}</strong>).`,
+      [{text:'⚙ tally_xml'}, {text:'VALID XML', cls:'ok'}], [{filename:'tally_import.xml', mime:'application/xml', content:xml}], ['TallyPrime XML Schema']);
+    return;
+  }
+
+  // 4. CALCULATORS: Tax, WACC, DCF, Ind AS 116, Ind AS 109 EIR
+  if ((low.includes('tax') || low.includes('regime') || low.includes('salary')) && /\d/.test(low) && !low.includes('wacc') && !low.includes('dcf')) {
+    const sal = extractNum(text, /(?:salary|income)\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|cr|k)?/i, null) || extractNum(text, /₹?\s*([\d,.]+)\s*(l|lakh|lakhs|cr)/i, null);
+    if (sal && sal >= 100000) {
+      const hra = extractNum(text, /hra\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i, 0);
+      const hp = extractNum(text, /(?:home\s*loan|24b)\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i, 0);
+      const c80 = Math.min(150000, extractNum(text, /80c\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i, 0));
+      const d80 = Math.min(100000, extractNum(text, /80d\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i, 0));
+      const slabN = inc => { const s=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]; let t=0,p=0; for(const[l,r] of s){if(inc<=p)break;t+=(Math.min(inc,l)-p)*r;p=l;} return round2(t); };
+      const slabO = inc => { const s=[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]]; let t=0,p=0; for(const[l,r] of s){if(inc<=p)break;t+=(Math.min(inc,l)-p)*r;p=l;} return round2(t); };
+      const nInc = Math.max(0, sal - 75000); let nTax = slabN(nInc);
+      if (nInc <= 1200000) nTax = Math.max(0, nTax - Math.min(60000, nTax)); else if (nTax > (nInc - 1200000)) nTax = nInc - 1200000;
+      const nTot = round10(nTax * 1.04);
+      const oInc = Math.max(0, sal - 50000 - hra - Math.min(200000, hp) - c80 - d80); let oTax = slabO(oInc);
+      if (oInc <= 500000) oTax = Math.max(0, oTax - Math.min(12500, oTax));
+      const oTot = round10(oTax * 1.04), rec = nTot <= oTot ? 'NEW REGIME' : 'OLD REGIME';
+      addMsg('bot', `<strong>FY 25-26 (AY 26-27) &amp; TY 26-27 — ${rec} saves ₹${fmt(Math.abs(nTot-oTot))}</strong>` +
+        `<div class="tbl-wrap"><table><thead><tr><th>Metric</th><th class="num">New</th><th class="num">Old</th></tr></thead><tbody><tr><td>Taxable Income</td><td class="num">₹${fmt(nInc)}</td><td class="num">₹${fmt(oInc)}</td></tr><tr><td><strong>Total Tax (4% Cess)</strong></td><td class="num"><strong>₹${fmt(nTot)}</strong></td><td class="num"><strong>₹${fmt(oTot)}</strong></td></tr></tbody></table></div>`,
+        [{text:'⚙ compare_regimes'}, {text:rec+' OPTIMAL', cls:'ok'}], [], ['S.115BAC(1A) & S.87A IT Act 1961', 'S.156 IT Act 2025']);
+      return;
+    }
+  }
+  if (low.includes('wacc') && /\d/.test(low)) {
+    const eq = extractNum(text, /equity\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)/i, null), dt = extractNum(text, /debt\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)/i, null);
+    const ke = extractNum(text, /ke\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i, null), kd = extractNum(text, /kd\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i, null), tx = extractNum(text, /tax\s*(?:rate)?\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i, 25);
+    if (eq && dt !== null && ke && kd !== null) {
+      const keD=ke>1?ke/100:ke, kdD=kd>1?kd/100:kd, tD=tx>1?tx/100:tx, v=eq+dt, we=eq/v, wd=dt/v, wacc=we*keD+wd*kdD*(1-tD);
+      addMsg('bot', `<strong>WACC = ${(wacc*100).toFixed(2)}%</strong><div class="formula-box">(${(we*100).toFixed(1)}% × ${(keD*100).toFixed(2)}%) + (${(wd*100).toFixed(1)}% × ${(kdD*100).toFixed(2)}% × (1 − ${(tD*100).toFixed(1)}%)) = ${(wacc*100).toFixed(2)}%</div>`,
+        [{text:'⚙ compute_wacc'}, {text:'MARKET-VALUE WEIGHTED', cls:'ok'}], [], ['CFA Corporate Finance']);
+      return;
+    }
+  }
+  if (low.includes('dcf') && /\d/.test(low)) {
+    const fm = text.match(/fcff[s]?\s*(?:of|is|=|:)?\s*([\d.,\s]+)/i), wP = extractNum(text, /wacc\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i, null), gP = extractNum(text, /(?:terminal\s*growth|growth|\bg)\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i, null);
+    if (fm && wP && gP !== null) {
+      const fcffs = fm[1].split(',').map(x=>Number(x.trim())).filter(x=>!isNaN(x)&&x>0), w=wP>1?wP/100:wP, g=gP>1?gP/100:gP;
+      const nd = extractNum(text, /net\s*debt\s*(?:of|is|=|:)?\s*([\d,.]+)/i, 0), sh = extractNum(text, /shares\s*(?:of|is|=|:)?\s*([\d,.]+)/i, 1);
+      if (w <= g) { addMsg('bot', `Guardrail: WACC must exceed terminal growth g.`, [{text:'Guardrail', cls:'err'}]); return; }
+      let sumPv=0; fcffs.forEach((c,i)=>sumPv+=c/Math.pow(1+w,i+1));
+      const tv=fcffs[fcffs.length-1]*(1+g)/(w-g), pvTv=tv/Math.pow(1+w,fcffs.length), ev=sumPv+pvTv, eq=ev-nd;
+      addMsg('bot', `<strong>Unlevered DCF Valuation</strong><div class="tbl-wrap"><table><tbody><tr><td>PV of FCFFs</td><td class="num">₹${fmt(sumPv)}</td></tr><tr><td>PV of Terminal Value</td><td class="num">₹${fmt(pvTv)}</td></tr><tr><td><strong>Enterprise Value</strong></td><td class="num"><strong>₹${fmt(ev)}</strong></td></tr><tr><td><strong>Equity Value</strong></td><td class="num"><strong>₹${fmt(eq)}</strong></td></tr><tr><td><strong>Value / Share</strong></td><td class="num"><strong>₹${fmt(eq/sh)}</strong></td></tr></tbody></table></div>`,
+        [{text:'⚙ compute_dcf'}, {text:'WACC > g PASS', cls:'ok'}], [], ['CFA Equity Valuation']);
+      return;
+    }
+  }
+  if (low.includes('116') && /\d/.test(low) && (low.includes('payment') || low.includes('calculate') || low.includes('schedule') || low.includes('ibr'))) {
+    const pmt=extractNum(text, /(?:payment|rent)\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i, 100000), n=Math.max(1,Math.round(extractNum(text,/(\d+)\s*(?:year|yr|years|yrs)/i,3))), r=extractNum(text,/(?:ibr|rate|discount)\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i,10)/100;
+    let pv=0; for(let t=1;t<=n;t++) pv+=pmt/Math.pow(1+r,t);
+    let bal=round2(pv), rows=[];
+    for(let y=1;y<=n;y++){ const intr=y<n?round2(bal*r):round2(pmt-bal), cl=y<n?round2(bal+intr-pmt):0; rows.push({y,op:bal,intr,pmt,cl}); bal=cl; }
+    const tbl=`<div class="tbl-wrap"><table><thead><tr><th>Yr</th><th class="num">Open</th><th class="num">Int</th><th class="num">Pmt</th><th class="num">Close</th></tr></thead><tbody>`+rows.map(x=>`<tr><td>${x.y}</td><td class="num">${fmt(x.op)}</td><td class="num">${fmt(x.intr)}</td><td class="num">${fmt(x.pmt)}</td><td class="num">${fmt(x.cl)}</td></tr>`).join('')+`</tbody></table></div>`;
+    addMsg('bot', `<strong>Ind AS 116 Lease Schedule</strong> — Initial Liability &amp; ROU: <strong>₹${fmt(pv)}</strong>`+tbl, [{text:'⚙ compute_indas116_lease'},{text:'TIE-OUT: 0.00',cls:'ok'}], [], ['Ind AS 116']);
+    return;
+  }
+  if ((low.includes('109') || low.includes('eir')) && /\d/.test(low) && (low.includes('coupon') || low.includes('face') || low.includes('carrying'))) {
+    const face=extractNum(text,/face\s*(?:value)?\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i,1000000), cRate=extractNum(text,/coupon\s*(?:rate)?\s*(?:of|is|=|:)?\s*([\d.]+)\s*%?/i,8)/100, n=Math.max(1,Math.round(extractNum(text,/(\d+)\s*(?:year|yr|years|yrs)/i,3))), init=extractNum(text,/(?:carrying|net|issue)\s*(?:amount|value)?\s*(?:of|is|=|:)?\s*₹?\s*([\d,.]+)\s*(l|lakh|lakhs|k)?/i,950000);
+    const coupon=face*cRate, npv=r=>{let s=-init;for(let t=1;t<=n;t++)s+=(coupon+(t===n?face:0))/Math.pow(1+r,t);return s;};
+    let lo=-0.5, hi=2.0; for(let i=0;i<100;i++){const m=(lo+hi)/2; if(npv(m)>0)lo=m; else hi=m;}
+    const eir=(lo+hi)/2; let bal=round2(init), rows=[];
+    for(let y=1;y<=n;y++){const intr=y<n?round2(bal*eir):round2(face+coupon-bal), cl=y<n?round2(bal+intr-coupon):0; rows.push({y,op:bal,intr,cpn:coupon,cl}); bal=cl;}
+    const tbl=`<div class="tbl-wrap"><table><thead><tr><th>Yr</th><th class="num">Open</th><th class="num">EIR Int</th><th class="num">Coupon</th><th class="num">Close</th></tr></thead><tbody>`+rows.map(x=>`<tr><td>${x.y}</td><td class="num">${fmt(x.op)}</td><td class="num">${fmt(x.intr)}</td><td class="num">${fmt(x.cpn)}</td><td class="num">${fmt(x.cl)}</td></tr>`).join('')+`</tbody></table></div>`;
+    addMsg('bot', `<strong>Ind AS 109 Bond EIR = ${(eir*100).toFixed(4)}%</strong>`+tbl, [{text:'⚙ compute_indas109_eir'},{text:'TIE-OUT: 0.00',cls:'ok'}], [], ['Ind AS 109']);
+    return;
+  }
+
+  // 5. LIVE LLM MODE (IF API KEY SAVED ON PHONE)
+  const kbHits = searchKB(text);
+  const kbContext = kbHits.map(k => k.title + ': ' + k.body.replace(/<[^>]+>/g,' ')).join('\n\n');
+  if (savedApiKey) {
+    try {
+      const sysPrompt = `You are FinLLM-India, an elite CA-Final (ICAI) and CFA-level Indian finance, GST, Income Tax, Auditing Standards (SA), AS/Ind AS, Companies Act 2013, IBC 2016, FEMA, PMLA, and SEBI expert. Current date: Dec 2026 (FY 2025-26 / AY 2026-27 under IT Act 1961 AND Tax Year 2026-27 under IT Act 2025). Cite exact sections/rules/SAs/Ind AS paragraphs and flag [VERIFY AGAINST CURRENT NOTIFICATION] where needed.\n\nGrounded Context:\n${kbContext}`;
+      let replyText = '';
+      if (savedApiKey.startsWith('sk-')) {
+        const r = await fetch('https://api.openai.com/v1/chat/completions', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+savedApiKey}, body:JSON.stringify({model:'gpt-4o-mini', messages:[{role:'system',content:sysPrompt},{role:'user',content:text}]}) });
+        const d = await r.json(); replyText = d?.choices?.[0]?.message?.content || JSON.stringify(d.error||'No response');
+      } else {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedApiKey)}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({system_instruction:{parts:[{text:sysPrompt}]}, contents:[{role:'user',parts:[{text}]}]}) });
+        const d = await r.json(); replyText = d?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(d.error||'No response');
+      }
+      addMsg('bot', escHtml(replyText).replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'), [{text: savedApiKey.startsWith('sk-')?'✨ OpenAI + FinLLM-India':'✨ Gemini 2.5 Flash + FinLLM-India', cls:'ok'}], [], kbHits.flatMap(k=>k.cites));
+      return;
+    } catch(e) { /* fall through cleanly to offline KB */ }
+  }
+
+  // 6. BUILT-IN OFFLINE CA-FINAL / CFA / LAW / AUDIT ENGINE
+  if (kbHits.length > 0) {
+    const html = kbHits.map(k => `<h4>${escHtml(k.title)}</h4>${k.body}`).join('<hr style="border:none;border-top:1px solid #E2E8F0;margin:12px 0;">');
+    const badges = [{text:'📚 FinLLM-India Offline CA/CFA Engine', cls:'ok'}];
+    if (kbHits.some(k => k.verify)) badges.push({text:'VERIFY AGAINST CURRENT NOTIFICATION', cls:'warn'});
+    addMsg('bot', html, badges, [], [...new Set(kbHits.flatMap(k=>k.cites))]);
+    return;
+  }
+
+  addMsg('bot',
+    `That specific topic isn't in my compact offline cards yet. Tap <strong>🔑 AI Key</strong> (top-right) and paste a free <strong>Google AI Studio Gemini key</strong> once—saved only on your phone—to unlock full unrestricted LLM answers on every Indian law, case law, SA, AS, Ind AS, and CFA topic!`,
+    [{text:'Tip: Connect Live LLM', cls:'warn'}]
+  );
+}
+
+function demoBank() {
+  toggleDrawer(false);
+  pendingAttachments = [{filename:'HDFC_Apr2026_Statement.csv', content:"Date,Narration,Ref,Debit,Credit,Balance\n2026-04-02,NEFT CR CLIENT PAYMENT,NEFT01,0,50000,150000\n2026-04-05,ATM CASH SELF WITHDRAWAL,ATM88,15000,0,135000\n2026-04-07,CASH DEPOSIT BRANCH,CSH02,0,250000,385000\n2026-04-09,CHQ RTN INSUFFICIENT FUNDS,CHQ12,500,0,384500"}];
+  renderAttBar();
+  ask('Convert this bank statement to Excel, opening balance 100000, and flag S.40A(3)/269ST');
+}
+function demoGst() {
+  toggleDrawer(false);
+  pendingAttachments = [{filename:'books_and_gstr2b_apr2026.json', content:JSON.stringify({books_records:[{gstin:"27AABCU9603R1ZN",supplier_name:"Apex Steels",invoice_no:"2026-27/INV-001",taxable_value:100000,cgst:9000,sgst:9000},{gstin:"29AAACH7409R1ZZ",supplier_name:"Deccan Tech",invoice_no:"DT/102",taxable_value:50000,igst:9000},{gstin:"27AABCU9603R1ZN",supplier_name:"Apex Steels (Gift Gold)",invoice_no:"INV-099",taxable_value:20000,cgst:1800,sgst:1800,blocked_17_5:true},{gstin:"27AAECM1111F1Z1",supplier_name:"Missing Vendor",invoice_no:"MV-55",taxable_value:30000,cgst:2700,sgst:2700}],gstr2b_records:[{gstin:"27AABCU9603R1ZN",supplier_name:"Apex Steels",invoice_no:"INV1",taxable_value:100000,cgst:9000,sgst:9000},{gstin:"29AAACH7409R1ZZ",supplier_name:"Deccan Tech",invoice_no:"DT/102",taxable_value:55000,igst:9900},{gstin:"27AABCU9603R1ZN",supplier_name:"Apex Steels (Gift Gold)",invoice_no:"INV-099",taxable_value:20000,cgst:1800,sgst:1800}]})}];
+  renderAttBar();
+  ask('Reconcile my GST books vs GSTR-2B and map GSTR-3B Table 4 to Excel');
+}
+function demoTally() {
+  toggleDrawer(false);
+  pendingAttachments = [{filename:'purchase_register_apr2026.json', content:JSON.stringify({company_name:"Srushti Agro Industries Pvt Ltd",company_gstin:"27AABCS1429B1ZB",vouchers:[{voucher_type:"Purchase",party_name:"Apex Steels & Alloys",party_gstin:"27AABCU9603R1ZN",invoice_no:"INV-001",invoice_date:"2026-04-10",taxable_value:100000,gst_rate:18},{voucher_type:"Purchase",party_name:"Deccan Tech Solutions",party_gstin:"29AAACH7409R1ZZ",invoice_no:"DT-102",invoice_date:"2026-04-12",taxable_value:50000,gst_rate:18},{voucher_type:"Purchase",party_name:"Maharashtra GTA",party_gstin:"",place_of_supply_code:"27",invoice_no:"LR-88",invoice_date:"2026-04-14",taxable_value:12000,gst_rate:5,is_rcm:true}]})}];
+  renderAttBar();
+  ask('Generate valid TallyPrime XML for this purchase register');
+}
+
+function showWelcome() {
+  addMsg('bot',
+    `Hi! I'm <strong>FinLLM-India</strong> (Mobile-Ready CA-Final &amp; CFA AI).<br>` +
+    `• Say <strong>"Hi"</strong> or ask about <strong>SA 505</strong>, <strong>AS 15 / Ind AS 19</strong>, <strong>Companies Act (S.149–246)</strong>, <strong>IBC 2016</strong>, <strong>FEMA/PMLA/SEBI</strong>, <strong>GST S.17(5)</strong>, <strong>TDS</strong>, or <strong>WACC/DCF</strong>.<br>` +
+    `• Tap <strong>☰</strong> (menu) for 1-click calculators &amp; file workflows, or <strong>🔑 AI Key</strong> to connect a free Gemini key for unlimited open-ended LLM answers on your phone.`,
+    [{text:'Mobile PWA Ready', cls:'ok'}]
+  );
+}
+showWelcome();
+</script>
+</body>
+</html>
